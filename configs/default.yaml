@@ -1,0 +1,51 @@
+model:
+  cqt_bins: 84          # 7 octaves × 12 bins
+  cqt_hop: 512          # ~23ms at 22050 Hz
+  cnn_channels: [32, 64, 128]
+  cnn_kernel: [3, 3, 3]
+  lstm_hidden: 256
+  lstm_layers: 2
+  lstm_dropout: 0.3
+  num_classes: 170      # 25 roots × 6 qualities + N
+
+training:
+  batch_size: 32
+  epochs: 20
+  lr: 0.001
+  lr_scheduler: cosine
+  weight_decay: 0.0001
+  gradient_clip: 1.0
+  val_split: 0.1
+  test_split: 0.1
+  seed: 42
+
+audio:
+  sample_rate: 22050
+  mono: true
+  context_frames: 21    # frames of context around each target frame
+
+data:
+  datasets:
+    - name: billboard
+      path: data/raw/billboard
+      weight: 1.0
+    - name: isophonics
+      path: data/raw/isophonics
+      weight: 1.0
+    - name: synthetic
+      path: data/raw/synthetic
+      weight: 0.5
+  augmentation:
+    pitch_shift: true
+    pitch_shift_range: [-2, 2]   # semitones
+    time_stretch: false
+    noise_add: false
+
+checkpoint:
+  dir: checkpoints/
+  save_every: 1
+  keep_best: 3
+
+export:
+  onnx_path: exports/chord_model.onnx
+  opset: 17
